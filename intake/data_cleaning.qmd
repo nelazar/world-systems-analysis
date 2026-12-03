@@ -1,0 +1,349 @@
+---
+title: "Data Cleaning"
+author: "Noah Elazar"
+format: html
+editor: visual
+---
+
+## Setup
+
+```{r}
+# Import packages
+library(tidyverse)
+library(here)
+library(countrycode)
+```
+
+## Metadata
+
+```{r}
+countries_list <- read_csv(here("data", "metadata", "countries_list.csv"))
+country_ids <- c(countries_list$id)
+```
+
+## Network Data
+
+For all of these datasets, if data does not exist between two countries, it is assumed to be zero.
+
+### Migration
+
+`migration_stock` represents the migrant stock for a given origin and destination in the year 2020.
+
+```{r}
+raw_mig <- read_csv(here("data", "network", "immigration", "migration_raw.csv"))
+
+mig_col_selection <- c(
+    org_id = "Location code of origin",
+    dest_id = "Location code of destination",
+    migration_stock = "migration"
+)
+clean_mig <- raw_mig %>%
+    rename(mig = "2020") %>%
+    mutate(migration = strtoi(str_replace_all(mig, " ", ""))) %>%
+    select(all_of(mig_col_selection)) %>%
+    filter(org_id %in% country_ids & dest_id %in% country_ids)
+
+if (file.exists(here("data", "network", "clean", "migration_clean.csv"))) {
+    file.remove(here("data", "network", "clean", "migration_clean.csv"))
+}
+write_csv(clean_mig, here("data", "network", "clean", "migration_clean.csv"))
+```
+
+### Military Alliances
+
+`n_military_alliances` represents the number of active military alliances between two countries as of 2012.
+
+```{r}
+raw_ma <- read_csv(here("data", "network", "military_alliances", "military_alliances_raw.csv"))
+
+clean_ma <- raw_ma %>%
+    filter(year == 2012) %>%
+    mutate(id1 = countrycode(ccode1, origin="cown", destination="un"),
+           id2 = countrycode(ccode2, origin="cown", destination="un")) %>%
+    count(id1, id2, name = "n_military_alliances") %>%
+    filter(id1 %in% country_ids & id2 %in% country_ids)
+
+if (file.exists(here("data", "network", "clean", "military_alliances_clean.csv"))) {
+    file.remove(here("data", "network", "clean", "military_alliances_clean.csv"))
+}
+write_csv(clean_ma, here("data", "network", "clean", "military_alliances_clean.csv"))
+```
+
+### Trade
+
+`trade_value` represents the value of total trade from one country to the other in 2020 (unclear in which unit).
+
+```{r}
+raw_trade <- read_csv(here("data", "network", "trade", "trade_raw.csv"))
+
+trade_col_selection <- c(
+    org_id = "partnerCode",
+    dest_id = "reporterCode",
+    trade_value = "primaryValue"
+)
+clean_trade <- raw_trade %>%
+    filter(flowCode == "M") %>% # Only look at imports, with more data
+    select(all_of(trade_col_selection)) %>%
+    mutate(org_id = replace_values(org_id, 842 ~ 840), dest_id = replace_values(dest_id, 842 ~ 840)) %>%
+    filter(org_id %in% country_ids & dest_id %in% country_ids)
+
+if (file.exists(here("data", "network", "clean", "trade_clean.csv"))) {
+    file.remove(here("data", "network", "clean", "trade_clean.csv"))
+}
+write_csv(clean_trade, here("data", "network", "clean", "trade_clean.csv"))
+```
+
+### UN Voting
+
+`un_vote_coincidence` represents the percentage of UN votes in 2020 which the two countries voted the same.
+
+```{r}
+raw_un <- read_csv(here("data", "network", "un_voting", "un_voting_raw.csv"))
+
+un_col_selection <- c(
+    id1 = "id1",
+    id2 = "id2",
+    un_vote_coincidence = "unga_coincidence"
+)
+clean_un <- raw_un %>%
+    mutate(id1 = countrycode(countryA, origin="country.name.en", destination="un", custom_match=c("MICRONESIA" = 583)),
+           id2 = countrycode(countryB, origin="country.name.en", destination="un", custom_match=c("MICRONESIA" = 583))) %>%
+    select(all_of(un_col_selection)) %>%
+    filter(id1 %in% country_ids & id2 %in% country_ids)
+
+if (file.exists(here("data", "network", "clean", "un_voting_clean.csv"))) {
+    file.remove(here("data", "network", "clean", "un_voting_clean.csv"))
+}
+write_csv(clean_un, here("data", "network", "clean", "un_voting_clean.csv"))
+```
+
+## Internal Data
+
+### Democracy Index
+
+`avg_democracy_index` represents the average of the four main attributes of the Global State of Democracy Indices.
+
+```{r}
+raw_democ <- read_csv(here("data", "internal", "democracy_index", "democracy_index_raw.csv"))
+
+clean_democ <- raw_democ %>%
+    filter(year == 2020) %>%
+    rowwise() %>%
+    mutate(avg_democracy_index = mean(c_across(c(representation_est, rights_est, rule_law_est, participation_est)), na.rm = TRUE)) %>%
+    mutate(id = countrycode(iso3c, origin="iso3c", destination="un")) %>%
+    select(id, avg_democracy_index) %>%
+    filter(id %in% country_ids)
+
+if (file.exists(here("data", "internal", "clean", "democracy_index_clean.csv"))) {
+    file.remove(here("data", "internal", "clean", "democracy_index_clean.csv"))
+}
+write_csv(clean_democ, here("data", "internal", "clean", "democracy_index_clean.csv"))
+```
+
+### Education Level
+
+The values represent the completion rate of lower secondary education in the given country and year.
+
+```{r}
+raw_edu <- read_csv(here("data", "internal", "education_level", "education_level_raw.csv"))
+
+clean_edu <- raw_edu %>%
+    rowwise() %>%
+    filter(nchar(geoUnit) == 3) %>%
+    select(geoUnit, year, value) %>%
+    arrange(year) %>%
+    pivot_wider(names_from = year, values_from = value) %>%
+    arrange(geoUnit) %>%
+    mutate(id = countrycode(geoUnit, origin="iso3c", destination="un")) %>%
+    select(-geoUnit) %>%
+    relocate(id) %>%
+    filter(id %in% country_ids)
+
+if (file.exists(here("data", "internal", "clean", "education_level_clean_imp.csv"))) {
+    file.remove(here("data", "internal", "clean", "education_level_clean_imp.csv"))
+}
+write_csv(clean_edu, here("data", "internal", "clean", "education_level_imp.csv"))
+```
+
+### Government Spending
+
+The values represent the percentage of national GDP spent on the government in the given country and year.
+
+```{r}
+raw_gov <- read_csv(here("data", "internal", "government_spending", "government_spending_raw.csv"))
+
+clean_gov <- raw_gov %>%
+    select(-c(`Country Name`, `Indicator Name`, `Indicator Code`, ...71)) %>%
+    mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
+    select(-`Country Code`) %>%
+    relocate(id) %>%
+    filter(id %in% country_ids) %>%
+    filter(!if_all(`1960`:`2025`, is.na))
+
+if (file.exists(here("data", "internal", "clean", "government_spending_clean_imp.csv"))) {
+    file.remove(here("data", "internal", "clean", "government_spending_clean_imp.csv"))
+}
+write_csv(clean_gov, here("data", "internal", "clean", "government_spending_clean_imp.csv"))
+```
+
+### Income Inequality
+
+The values represent the percentage of national income going to the top 10% of earners in the given country and year.
+
+```{r}
+raw_inc <- read_delim(here("data", "internal", "income_inequality", "income_inequality_raw.csv"), delim = ";")
+
+clean_inc <- raw_inc %>%
+    select(Country, Year, Value) %>%
+    pivot_wider(names_from = Year, values_from = Value) %>%
+    filter(!grepl("&", Country)) %>%
+    mutate(id = countrycode(Country, origin="country.name.en", destination="un")) %>%
+    select(-Country) %>%
+    relocate(id) %>%
+    filter(id %in% country_ids) %>%
+    filter(!if_all(`1960`:`2025`, is.na))
+
+if (file.exists(here("data", "internal", "clean", "income_inequality_clean_imp.csv"))) {
+    file.remove(here("data", "internal", "clean", "income_inequality_clean_imp.csv"))
+}
+write_csv(clean_inc, here("data", "internal", "clean", "income_inequality_clean_imp.csv"))
+```
+
+## Imputation Data
+
+### Employment Rate
+
+`empl_rate` is the 13+ y/o employment rate for the given country in 2020.
+
+```{r}
+raw_empl <- read_csv(here("data", "imputation", "employment_rate", "employment_rate_raw.csv"))
+
+clean_empl <- raw_empl %>%
+    mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
+    select(c(id = "id", empl_rate = "2020")) %>%
+    filter(id %in% country_ids) %>%
+    drop_na(empl_rate)
+
+if (file.exists(here("data", "imputation", "clean", "employment_rate_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "employment_rate_clean.csv"))
+}
+write_csv(clean_empl, here("data", "imputation", "clean", "employment_rate_clean.csv"))
+```
+
+### GDP
+
+`gdp` is the GDP in current USD of the given country in 2020.
+
+```{r}
+raw_gdp <- read_csv(here("data", "imputation", "gdp", "gdp_raw.csv"))
+
+clean_gdp <- raw_gdp %>%
+    mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
+    select(c(id = "id", gdp = "2020")) %>%
+    filter(id %in% country_ids) %>%
+    drop_na(gdp)
+
+if (file.exists(here("data", "imputation", "clean", "gdp_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "gdp_clean.csv"))
+}
+write_csv(clean_gdp, here("data", "imputation", "clean", "gdp_clean.csv"))
+```
+
+### Gender Inequality
+
+`gii` is the Gender Inequality Index for the given country in 2020.
+
+```{r}
+raw_gend <- read_csv(here("data", "imputation", "gender_inequality", "gender_inequality_raw.csv"))
+
+clean_gend <- raw_gend %>%
+    mutate(id = countrycode(iso3, origin="iso3c", destination="un")) %>%
+    select(c(id = "id", gii = "gii_2020")) %>%
+    filter(id %in% country_ids) %>%
+    drop_na(gii)
+
+if (file.exists(here("data", "imputation", "clean", "gender_inequality_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "gender_inequality_clean.csv"))
+}
+write_csv(clean_gend, here("data", "imputation", "clean", "gender_inequality_clean.csv"))
+```
+
+### Population, Population Density, Life Expectancy, and Fertility Rate
+
+`population` is the mid-year population in 2020.
+
+`pop_density` is the population per square km in 2020.
+
+`life_exp` is the life expectancy in 2020.
+
+`fertility_rate` is the fertility rate in 2020.
+
+```{r}
+raw_pop_le_fr <- read_csv(here("data", "imputation", "pop_life_expectancy_fertility", "pop_life_expectancy_fertility_raw.csv"))
+
+raw_pop_le_fr <- raw_pop_le_fr %>%
+    mutate(id = countrycode(Name, origin="country.name.en", destination="un")) %>%
+    filter(id %in% country_ids)
+
+clean_pop <- raw_pop_le_fr %>%
+    select(c(id = "id", population = "Total midyear population")) %>%
+    drop_na(population) %>%
+    group_by(id) %>%
+    summarize(across(population, sum))
+
+clean_pd <- raw_pop_le_fr %>%
+    select(c(id = "id", pop_density = "Population density")) %>%
+    drop_na(pop_density) %>%
+    group_by(id) %>%
+    summarize(across(pop_density, mean))
+
+clean_le <- raw_pop_le_fr %>%
+    select(c(id = "id", life_exp = "Life expectancy at birth, both sexes")) %>%
+    drop_na(life_exp) %>%
+    mutate(life_exp = as.numeric(life_exp)) %>%
+    group_by(id) %>%
+    summarize(across(life_exp, mean))
+
+clean_fr <- raw_pop_le_fr %>%
+    select(c(id = "id", fertility_rate = "Total fertility rate")) %>%
+    drop_na(fertility_rate) %>%
+    group_by(id) %>%
+    summarize(across(fertility_rate, mean))
+
+if (file.exists(here("data", "imputation", "clean", "population_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "population_clean.csv"))
+}
+write_csv(clean_pop, here("data", "imputation", "clean", "population_clean.csv"))
+
+if (file.exists(here("data", "imputation", "clean", "population_density_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "population_density_clean.csv"))
+}
+write_csv(clean_pd, here("data", "imputation", "clean", "population_density_clean.csv"))
+
+if (file.exists(here("data", "imputation", "clean", "life_expectancy_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "life_expectancy_clean.csv"))
+}
+write_csv(clean_le, here("data", "imputation", "clean", "life_expectancy_clean.csv"))
+
+if (file.exists(here("data", "imputation", "clean", "fertility_rate_clean.csv"))) {
+    file.remove(here("data", "imputation", "clean", "fertility_rate_clean.csv"))
+}
+write_csv(clean_fr, here("data", "imputation", "clean", "fertility_rate_clean.csv"))
+```
+
+### Combined Imputation Data
+
+```{r}
+all_imp_data <- clean_empl %>%
+    full_join(clean_gdp, join_by(id)) %>%
+    full_join(clean_gend, join_by(id)) %>%
+    full_join(clean_pop, join_by(id)) %>%
+    full_join(clean_pd, join_by(id)) %>%
+    full_join(clean_le, join_by(id)) %>%
+    full_join(clean_fr, join_by(id))
+
+if (file.exists(here("data", "imputation", "all_imputation_data.csv"))) {
+    file.remove(here("data", "imputation", "all_imputation_data.csv"))
+}
+write_csv(all_imp_data, here("data", "imputation", "all_imputation_data.csv"))
+```

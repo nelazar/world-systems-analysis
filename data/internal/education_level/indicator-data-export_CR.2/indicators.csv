@@ -1,0 +1,2 @@
+indicatorId,name,theme,lastDataUpdate,lastDataUpdateDescription,dataAvailability.totalRecordCount,dataAvailability.timeLine.min,dataAvailability.timeLine.max,dataAvailability.geoUnits.types,disaggregations,glossaryTerms
+CR.2,"Completion rate, lower secondary education, both sexes (%)",EDUCATION,12/11/2026,November 2026 Data Release,3173,1990,2026,"REGIONAL, NATIONAL",EduLvl:ISCED2,3201
