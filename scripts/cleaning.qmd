@@ -17,8 +17,31 @@ library(countrycode)
 ## Metadata
 
 ```{r}
-countries_list <- read_csv(here("data", "metadata", "countries_list.csv"))
+countries_list_raw <- read_csv(here("data", "metadata", "countries_list_raw.csv"))
+regions <- read_delim(here("data", "metadata", "regions.csv"), delim=";")
+regions <- regions %>%
+    mutate(subregion_id = coalesce(`Intermediate Region Code`, `Sub-region Code`)) %>%
+    mutate(subregion_name = coalesce(`Intermediate Region Name`, `Sub-region Name`))
+
+countries_list <- countries_list_raw %>%
+    select(c(id="id", name="text", iso3c="reporterCodeIsoAlpha3")) %>%
+    left_join(regions %>%
+                  mutate(iso3c = `ISO-alpha3 Code`) %>%
+                  select(c(iso3c, subregion_id, subregion_name)),
+              join_by(iso3c)) %>%
+    mutate(subregion_id = replace_values(subregion_id, c("057", "061") ~ "054")) %>%
+    mutate(subregion_name = replace_values(subregion_name, c("Melanesia", "Micronesia", "Polynesia") ~ "Pacific Islands")) %>%
+    mutate(id = replace_values(id, 699 ~ 356)) %>% # India
+    mutate(id = replace_values(id, 251 ~ 250)) %>% # France
+    mutate(id = replace_values(id, 579 ~ 578)) %>% # Norway
+    mutate(id = replace_values(id, 757 ~ 756)) # Switzerland
+
 country_ids <- c(countries_list$id)
+
+if (file.exists(here("data", "metadata", "countries_list.csv"))) {
+    file.remove(here("data", "metadata", "countries_list.csv"))
+}
+write_csv(countries_list, here("data", "metadata", "countries_list.csv"))
 ```
 
 ## Network Data
@@ -27,7 +50,7 @@ For all of these datasets, if data does not exist between two countries, it is a
 
 ### Migration
 
-`migration_stock` represents the migrant stock for a given origin and destination in the year 2020.
+`migration_stock` represents the migrant stock for a given origin and destination in the year 2020. No COVID effect since it tracks populations, not actual movements.
 
 ```{r}
 raw_mig <- read_csv(here("data", "network", "immigration", "migration_raw.csv"))
@@ -71,7 +94,7 @@ write_csv(clean_ma, here("data", "network", "clean", "military_alliances_clean.c
 
 ### Trade
 
-`trade_value` represents the value of total trade from one country to the other in 2020 (unclear in which unit).
+`trade_value` represents the value of total trade from one country to the other in 2019 in current USD.
 
 ```{r}
 raw_trade <- read_csv(here("data", "network", "trade", "trade_raw.csv"))
@@ -95,7 +118,7 @@ write_csv(clean_trade, here("data", "network", "clean", "trade_clean.csv"))
 
 ### UN Voting
 
-`un_vote_coincidence` represents the percentage of UN votes in 2020 which the two countries voted the same.
+`un_vote_coincidence` represents the percentage of UN votes in 2019 which the two countries voted the same.
 
 ```{r}
 raw_un <- read_csv(here("data", "network", "un_voting", "un_voting_raw.csv"))
@@ -127,7 +150,7 @@ write_csv(clean_un, here("data", "network", "clean", "un_voting_clean.csv"))
 raw_democ <- read_csv(here("data", "internal", "democracy_index", "democracy_index_raw.csv"))
 
 clean_democ <- raw_democ %>%
-    filter(year == 2020) %>%
+    filter(year == 2019) %>%
     rowwise() %>%
     mutate(avg_democracy_index = mean(c_across(c(representation_est, rights_est, rule_law_est, participation_est)), na.rm = TRUE)) %>%
     mutate(id = countrycode(iso3c, origin="iso3c", destination="un")) %>%
@@ -162,7 +185,26 @@ clean_edu <- raw_edu %>%
 if (file.exists(here("data", "internal", "clean", "education_level_clean_imp.csv"))) {
     file.remove(here("data", "internal", "clean", "education_level_clean_imp.csv"))
 }
-write_csv(clean_edu, here("data", "internal", "clean", "education_level_imp.csv"))
+write_csv(clean_edu, here("data", "internal", "clean", "education_level_clean_imp.csv"))
+```
+
+### GDP per Capita
+
+```{r}
+raw_gdppc <- read_csv(here("data", "internal", "gdp_per_capita", "gdp_per_capita_raw.csv"))
+
+clean_gdppc <- raw_gdppc %>%
+    select(-c(`Country Name`, `Indicator Name`, `Indicator Code`, ...71)) %>%
+    mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
+    select(-`Country Code`) %>%
+    relocate(id) %>%
+    filter(id %in% country_ids) %>%
+    filter(!if_all(`1960`:`2025`, is.na))
+
+if (file.exists(here("data", "internal", "clean", "gdp_per_capita_clean_imp.csv"))) {
+    file.remove(here("data", "internal", "clean", "gdp_per_capita_clean_imp.csv"))
+}
+write_csv(clean_gdppc, here("data", "internal", "clean", "gdp_per_capita_clean_imp.csv"))
 ```
 
 ### Government Spending
@@ -196,7 +238,7 @@ raw_inc <- read_delim(here("data", "internal", "income_inequality", "income_ineq
 clean_inc <- raw_inc %>%
     select(Country, Year, Value) %>%
     pivot_wider(names_from = Year, values_from = Value) %>%
-    filter(!grepl("&", Country)) %>%
+    filter(!grepl("&", Country) & !grepl("(US)", Country) & !grepl("Rural", Country) & !grepl("Urban", Country) & !grepl("New Mexico", Country) & !grepl("Indiana", Country)) %>%
     mutate(id = countrycode(Country, origin="country.name.en", destination="un")) %>%
     select(-Country) %>%
     relocate(id) %>%
@@ -209,20 +251,84 @@ if (file.exists(here("data", "internal", "clean", "income_inequality_clean_imp.c
 write_csv(clean_inc, here("data", "internal", "clean", "income_inequality_clean_imp.csv"))
 ```
 
+### Militarization Index
+
+```{r}
+raw_gmi <- read_csv(here("data", "internal", "gmi", "gmi_raw.csv"))
+
+clean_gmi <- raw_gmi %>%
+    select(c(iso3c = "bicc_code", year, gmi)) %>%
+    mutate(id = countrycode(iso3c, origin="iso3c", destination="un")) %>%
+    select(-iso3c) %>%
+    pivot_wider(names_from = year, values_from = gmi) %>%
+    filter(id %in% country_ids)
+
+if (file.exists(here("data", "internal", "clean", "gmi_clean_imp.csv"))) {
+    file.remove(here("data", "internal", "clean", "gmi_clean_imp.csv"))
+}
+write_csv(clean_gmi, here("data", "internal", "clean", "gmi_clean_imp.csv"))
+```
+
+### Trade Disparity
+
+Reflects total exports minus total imports.
+
+```{r}
+clean_td <- raw_trade %>%
+    select(partnerCode, reporterCode, flowCode, primaryValue) %>%
+    group_by(reporterCode, flowCode) %>%
+    summarize(trade_value = sum(primaryValue)) %>%
+    pivot_wider(names_from = flowCode, values_from = trade_value) %>%
+    mutate(trade_disp = X - M) %>%
+    select(c(id="reporterCode", trade_disp)) %>%
+    mutate(id = replace_values(id, 842 ~ 840)) %>%
+    filter(id %in% country_ids)
+
+if (file.exists(here("data", "internal", "clean", "trade_disparity_clean.csv"))) {
+    file.remove(here("data", "internal", "clean", "trade_disparity_clean.csv"))
+}
+write_csv(clean_td, here("data", "internal", "clean", "trade_disparity_clean.csv"))
+```
+
+### Urbanization
+
+```{r}
+raw_urb <- read_csv(here("data", "internal", "urbanization", "urbanization_raw.csv"))
+
+clean_urb <- raw_urb %>%
+    select(c(id="LocationId", year="Time", pct_urban="Value")) %>%
+    filter(year==2019) %>%
+    select(-year) %>%
+    filter(id %in% country_ids)
+
+if (file.exists(here("data", "internal", "clean", "urbanization_clean.csv"))) {
+    file.remove(here("data", "internal", "clean", "urbanization_clean.csv"))
+}
+write_csv(clean_urb, here("data", "internal", "clean", "urbanization_clean.csv"))
+```
+
 ## Imputation Data
 
 ### Employment Rate
 
-`empl_rate` is the 13+ y/o employment rate for the given country in 2020.
+`empl_rate` is the 13+ y/o employment rate for the given country in 2019.
 
 ```{r}
 raw_empl <- read_csv(here("data", "imputation", "employment_rate", "employment_rate_raw.csv"))
 
 clean_empl <- raw_empl %>%
     mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
-    select(c(id = "id", empl_rate = "2020")) %>%
+    select(c(id = "id", empl_rate = "2019")) %>%
     filter(id %in% country_ids) %>%
     drop_na(empl_rate)
+
+# clean_empl <- raw_empl %>%
+#     select(-c(`Country Name`, `Indicator Name`, `Indicator Code`, ...71)) %>%
+#     mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
+#     select(-`Country Code`) %>%
+#     relocate(id) %>%
+#     filter(id %in% country_ids) %>%
+#     filter(!if_all(`1960`:`2025`, is.na))
 
 if (file.exists(here("data", "imputation", "clean", "employment_rate_clean.csv"))) {
     file.remove(here("data", "imputation", "clean", "employment_rate_clean.csv"))
@@ -232,16 +338,24 @@ write_csv(clean_empl, here("data", "imputation", "clean", "employment_rate_clean
 
 ### GDP
 
-`gdp` is the GDP in current USD of the given country in 2020.
+`gdp` is the GDP in current USD of the given country in 2019.
 
 ```{r}
 raw_gdp <- read_csv(here("data", "imputation", "gdp", "gdp_raw.csv"))
 
+# clean_gdp <- raw_gdp %>%
+#     mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
+#     select(c(id = "id", gdp = "2019")) %>%
+#     filter(id %in% country_ids) %>%
+#     drop_na(gdp)
+
 clean_gdp <- raw_gdp %>%
+    select(-c(`Country Name`, `Indicator Name`, `Indicator Code`, ...71)) %>%
     mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
-    select(c(id = "id", gdp = "2020")) %>%
+    select(-`Country Code`) %>%
+    relocate(id) %>%
     filter(id %in% country_ids) %>%
-    drop_na(gdp)
+    filter(!if_all(`1960`:`2025`, is.na))
 
 if (file.exists(here("data", "imputation", "clean", "gdp_clean.csv"))) {
     file.remove(here("data", "imputation", "clean", "gdp_clean.csv"))
@@ -251,14 +365,14 @@ write_csv(clean_gdp, here("data", "imputation", "clean", "gdp_clean.csv"))
 
 ### Gender Inequality
 
-`gii` is the Gender Inequality Index for the given country in 2020.
+`gii` is the Gender Inequality Index for the given country in 2019.
 
 ```{r}
 raw_gend <- read_csv(here("data", "imputation", "gender_inequality", "gender_inequality_raw.csv"))
 
 clean_gend <- raw_gend %>%
     mutate(id = countrycode(iso3, origin="iso3c", destination="un")) %>%
-    select(c(id = "id", gii = "gii_2020")) %>%
+    select(c(id = "id", gii = "gii_2019")) %>%
     filter(id %in% country_ids) %>%
     drop_na(gii)
 
@@ -270,16 +384,16 @@ write_csv(clean_gend, here("data", "imputation", "clean", "gender_inequality_cle
 
 ### Population, Population Density, Life Expectancy, and Fertility Rate
 
-`population` is the mid-year population in 2020.
+`population` is the mid-year population in 2019.
 
-`pop_density` is the population per square km in 2020.
+`pop_density` is the population per square km in 2019.
 
-`life_exp` is the life expectancy in 2020.
+`life_exp` is the life expectancy in 2019.
 
-`fertility_rate` is the fertility rate in 2020.
+`fertility_rate` is the fertility rate in 2019.
 
 ```{r}
-raw_pop_le_fr <- read_csv(here("data", "imputation", "pop_life_expectancy_fertility", "pop_life_expectancy_fertility_raw.csv"))
+raw_pop_le_fr <- read_csv(here("data", "imputation", "pop_life_expectancy_fertility", "pop_life_expectancy_fertility_raw.csv"), na=c("--"))
 
 raw_pop_le_fr <- raw_pop_le_fr %>%
     mutate(id = countrycode(Name, origin="country.name.en", destination="un")) %>%
