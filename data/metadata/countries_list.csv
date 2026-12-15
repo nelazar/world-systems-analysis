@@ -1,194 +1,194 @@
 id,name,iso3c,subregion_id,subregion_name
-4,Afghanistan,AFG,034,Southern Asia
-8,Albania,ALB,039,Southern Europe
-12,Algeria,DZA,015,Northern Africa
-20,Andorra,AND,039,Southern Europe
-24,Angola,AGO,017,Middle Africa
-28,Antigua and Barbuda,ATG,029,Caribbean
-32,Argentina,ARG,005,South America
-51,Armenia,ARM,145,Western Asia
-36,Australia,AUS,053,Australia and New Zealand
-40,Austria,AUT,155,Western Europe
-31,Azerbaijan,AZE,145,Western Asia
-44,Bahamas,BHS,029,Caribbean
-48,Bahrain,BHR,145,Western Asia
-50,Bangladesh,BGD,034,Southern Asia
-52,Barbados,BRB,029,Caribbean
-112,Belarus,BLR,151,Eastern Europe
-56,Belgium,BEL,155,Western Europe
-84,Belize,BLZ,013,Central America
-204,Benin,BEN,011,Western Africa
-60,Bermuda,BMU,021,Northern America
-64,Bhutan,BTN,034,Southern Asia
-68,Bolivia (Plurinational State of),BOL,005,South America
-70,Bosnia Herzegovina,BIH,039,Southern Europe
-72,Botswana,BWA,018,Southern Africa
-76,Brazil,BRA,005,South America
-96,Brunei Darussalam,BRN,035,South-eastern Asia
-100,Bulgaria,BGR,151,Eastern Europe
-854,Burkina Faso,BFA,011,Western Africa
-108,Burundi,BDI,014,Eastern Africa
-132,Cabo Verde,CPV,011,Western Africa
-116,Cambodia,KHM,035,South-eastern Asia
-120,Cameroon,CMR,017,Middle Africa
-124,Canada,CAN,021,Northern America
-140,Central African Rep.,CAF,017,Middle Africa
-148,Chad,TCD,017,Middle Africa
-152,Chile,CHL,005,South America
-156,China,CHN,030,Eastern Asia
-170,Colombia,COL,005,South America
-174,Comoros,COM,014,Eastern Africa
-178,Congo,COG,017,Middle Africa
-188,Costa Rica,CRI,013,Central America
-384,Côte d'Ivoire,CIV,011,Western Africa
-191,Croatia,HRV,039,Southern Europe
-192,Cuba,CUB,029,Caribbean
-196,Cyprus,CYP,145,Western Asia
-203,Czechia,CZE,151,Eastern Europe
-408,Dem. People's Rep. of Korea,PRK,030,Eastern Asia
-180,Dem. Rep. of the Congo,COD,017,Middle Africa
-208,Denmark,DNK,154,Northern Europe
-262,Djibouti,DJI,014,Eastern Africa
-212,Dominica,DMA,029,Caribbean
-214,Dominican Rep.,DOM,029,Caribbean
-218,Ecuador,ECU,005,South America
+012,Algeria,DZA,015,Northern Africa
 818,Egypt,EGY,015,Northern Africa
-222,El Salvador,SLV,013,Central America
-226,Equatorial Guinea,GNQ,017,Middle Africa
-232,Eritrea,ERI,014,Eastern Africa
-233,Estonia,EST,154,Northern Europe
-748,Eswatini,SWZ,018,Southern Africa
-231,Ethiopia,ETH,014,Eastern Africa
-242,Fiji,FJI,054,Pacific Islands
-246,Finland,FIN,154,Northern Europe
-250,France,FRA,155,Western Europe
-583,FS Micronesia,FSM,054,Pacific Islands
-266,Gabon,GAB,017,Middle Africa
-270,Gambia,GMB,011,Western Africa
-268,Georgia,GEO,145,Western Asia
-276,Germany,DEU,155,Western Europe
-288,Ghana,GHA,011,Western Africa
-300,Greece,GRC,039,Southern Europe
-308,Grenada,GRD,029,Caribbean
-320,Guatemala,GTM,013,Central America
-324,Guinea,GIN,011,Western Africa
-624,Guinea-Bissau,GNB,011,Western Africa
-328,Guyana,GUY,005,South America
-332,Haiti,HTI,029,Caribbean
-336,Holy See (Vatican City State),VAT,039,Southern Europe
-340,Honduras,HND,013,Central America
-348,Hungary,HUN,151,Eastern Europe
-352,Iceland,ISL,154,Northern Europe
-356,India,IND,034,Southern Asia
-360,Indonesia,IDN,035,South-eastern Asia
-364,Iran,IRN,034,Southern Asia
-368,Iraq,IRQ,145,Western Asia
-372,Ireland,IRL,154,Northern Europe
-376,Israel,ISR,145,Western Asia
-380,Italy,ITA,039,Southern Europe
-388,Jamaica,JAM,029,Caribbean
-392,Japan,JPN,030,Eastern Asia
-400,Jordan,JOR,145,Western Asia
-398,Kazakhstan,KAZ,143,Central Asia
-404,Kenya,KEN,014,Eastern Africa
-296,Kiribati,KIR,054,Pacific Islands
-414,Kuwait,KWT,145,Western Asia
-417,Kyrgyzstan,KGZ,143,Central Asia
-418,Lao People's Dem. Rep.,LAO,035,South-eastern Asia
-428,Latvia,LVA,154,Northern Europe
-422,Lebanon,LBN,145,Western Asia
-426,Lesotho,LSO,018,Southern Africa
-430,Liberia,LBR,011,Western Africa
 434,Libya,LBY,015,Northern Africa
-440,Lithuania,LTU,154,Northern Europe
-442,Luxembourg,LUX,155,Western Europe
+504,Morocco,MAR,015,Northern Africa
+729,Sudan,SDN,015,Northern Africa
+788,Tunisia,TUN,015,Northern Africa
+108,Burundi,BDI,014,Eastern Africa
+174,Comoros,COM,014,Eastern Africa
+262,Djibouti,DJI,014,Eastern Africa
+232,Eritrea,ERI,014,Eastern Africa
+231,Ethiopia,ETH,014,Eastern Africa
+404,Kenya,KEN,014,Eastern Africa
 450,Madagascar,MDG,014,Eastern Africa
 454,Malawi,MWI,014,Eastern Africa
-458,Malaysia,MYS,035,South-eastern Asia
-462,Maldives,MDV,034,Southern Asia
-466,Mali,MLI,011,Western Africa
-470,Malta,MLT,039,Southern Europe
-584,Marshall Isds,MHL,054,Pacific Islands
-478,Mauritania,MRT,011,Western Africa
 480,Mauritius,MUS,014,Eastern Africa
-484,Mexico,MEX,013,Central America
-496,Mongolia,MNG,030,Eastern Asia
-499,Montenegro,MNE,039,Southern Europe
-504,Morocco,MAR,015,Northern Africa
 508,Mozambique,MOZ,014,Eastern Africa
-104,Myanmar,MMR,035,South-eastern Asia
+646,Rwanda,RWA,014,Eastern Africa
+690,Seychelles,SYC,014,Eastern Africa
+706,Somalia,SOM,014,Eastern Africa
+728,South Sudan,SSD,014,Eastern Africa
+800,Uganda,UGA,014,Eastern Africa
+834,United Republic of Tanzania,TZA,014,Eastern Africa
+894,Zambia,ZMB,014,Eastern Africa
+716,Zimbabwe,ZWE,014,Eastern Africa
+024,Angola,AGO,017,Middle Africa
+120,Cameroon,CMR,017,Middle Africa
+140,Central African Republic,CAF,017,Middle Africa
+148,Chad,TCD,017,Middle Africa
+178,Congo,COG,017,Middle Africa
+180,Democratic Republic of the Congo,COD,017,Middle Africa
+226,Equatorial Guinea,GNQ,017,Middle Africa
+266,Gabon,GAB,017,Middle Africa
+678,Sao Tome and Principe,STP,017,Middle Africa
+072,Botswana,BWA,018,Southern Africa
+748,Eswatini,SWZ,018,Southern Africa
+426,Lesotho,LSO,018,Southern Africa
 516,Namibia,NAM,018,Southern Africa
-524,Nepal,NPL,034,Southern Asia
-528,Netherlands,NLD,155,Western Europe
-554,New Zealand,NZL,053,Australia and New Zealand
-558,Nicaragua,NIC,013,Central America
+710,South Africa,ZAF,018,Southern Africa
+204,Benin,BEN,011,Western Africa
+854,Burkina Faso,BFA,011,Western Africa
+132,Cabo Verde,CPV,011,Western Africa
+384,Côte d’Ivoire,CIV,011,Western Africa
+270,Gambia,GMB,011,Western Africa
+288,Ghana,GHA,011,Western Africa
+324,Guinea,GIN,011,Western Africa
+624,Guinea-Bissau,GNB,011,Western Africa
+430,Liberia,LBR,011,Western Africa
+466,Mali,MLI,011,Western Africa
+478,Mauritania,MRT,011,Western Africa
 562,Niger,NER,011,Western Africa
 566,Nigeria,NGA,011,Western Africa
-807,North Macedonia,MKD,039,Southern Europe
-578,Norway,NOR,154,Northern Europe
-512,Oman,OMN,145,Western Asia
-586,Pakistan,PAK,034,Southern Asia
-585,Palau,PLW,054,Pacific Islands
-591,Panama,PAN,013,Central America
-598,Papua New Guinea,PNG,054,Pacific Islands
-600,Paraguay,PRY,005,South America
-604,Peru,PER,005,South America
-608,Philippines,PHL,035,South-eastern Asia
-616,Poland,POL,151,Eastern Europe
-620,Portugal,PRT,039,Southern Europe
-634,Qatar,QAT,145,Western Asia
-410,Rep. of Korea,KOR,030,Eastern Asia
-498,Rep. of Moldova,MDA,151,Eastern Europe
-642,Romania,ROU,151,Eastern Europe
-643,Russian Federation,RUS,151,Eastern Europe
-646,Rwanda,RWA,014,Eastern Africa
+686,Senegal,SEN,011,Western Africa
+694,Sierra Leone,SLE,011,Western Africa
+768,Togo,TGO,011,Western Africa
+028,Antigua and Barbuda,ATG,029,Caribbean
+044,Bahamas,BHS,029,Caribbean
+052,Barbados,BRB,029,Caribbean
+192,Cuba,CUB,029,Caribbean
+212,Dominica,DMA,029,Caribbean
+214,Dominican Republic,DOM,029,Caribbean
+308,Grenada,GRD,029,Caribbean
+332,Haiti,HTI,029,Caribbean
+388,Jamaica,JAM,029,Caribbean
 659,Saint Kitts and Nevis,KNA,029,Caribbean
 662,Saint Lucia,LCA,029,Caribbean
 670,Saint Vincent and the Grenadines,VCT,029,Caribbean
-882,Samoa,WSM,054,Pacific Islands
-674,San Marino,SMR,039,Southern Europe
-678,Sao Tome and Principe,STP,017,Middle Africa
-682,Saudi Arabia,SAU,145,Western Asia
-686,Senegal,SEN,011,Western Africa
-688,Serbia,SRB,039,Southern Europe
-690,Seychelles,SYC,014,Eastern Africa
-694,Sierra Leone,SLE,011,Western Africa
-702,Singapore,SGP,035,South-eastern Asia
-703,Slovakia,SVK,151,Eastern Europe
-705,Slovenia,SVN,039,Southern Europe
-90,Solomon Isds,SLB,054,Pacific Islands
-706,Somalia,SOM,014,Eastern Africa
-710,South Africa,ZAF,018,Southern Africa
-728,South Sudan,SSD,014,Eastern Africa
-724,Spain,ESP,039,Southern Europe
-144,Sri Lanka,LKA,034,Southern Asia
-275,State of Palestine,PSE,145,Western Asia
-729,Sudan,SDN,015,Northern Africa
+780,Trinidad and Tobago,TTO,029,Caribbean
+084,Belize,BLZ,013,Central America
+188,Costa Rica,CRI,013,Central America
+222,El Salvador,SLV,013,Central America
+320,Guatemala,GTM,013,Central America
+340,Honduras,HND,013,Central America
+484,Mexico,MEX,013,Central America
+558,Nicaragua,NIC,013,Central America
+591,Panama,PAN,013,Central America
+032,Argentina,ARG,005,South America
+068,Bolivia (Plurinational State of),BOL,005,South America
+076,Brazil,BRA,005,South America
+152,Chile,CHL,005,South America
+170,Colombia,COL,005,South America
+218,Ecuador,ECU,005,South America
+328,Guyana,GUY,005,South America
+600,Paraguay,PRY,005,South America
+604,Peru,PER,005,South America
 740,Suriname,SUR,005,South America
-752,Sweden,SWE,154,Northern Europe
-756,Switzerland,CHE,155,Western Europe
-760,Syria,SYR,145,Western Asia
+858,Uruguay,URY,005,South America
+862,Venezuela (Bolivarian Republic of),VEN,005,South America
+124,Canada,CAN,021,Northern America
+840,United States of America,USA,021,Northern America
+398,Kazakhstan,KAZ,143,Central Asia
+417,Kyrgyzstan,KGZ,143,Central Asia
 762,Tajikistan,TJK,143,Central Asia
+795,Turkmenistan,TKM,143,Central Asia
+860,Uzbekistan,UZB,143,Central Asia
+156,China,CHN,030,Eastern Asia
+408,Democratic People's Republic of Korea,PRK,030,Eastern Asia
+392,Japan,JPN,030,Eastern Asia
+496,Mongolia,MNG,030,Eastern Asia
+410,Republic of Korea,KOR,030,Eastern Asia
+096,Brunei Darussalam,BRN,035,South-eastern Asia
+116,Cambodia,KHM,035,South-eastern Asia
+360,Indonesia,IDN,035,South-eastern Asia
+418,Lao People's Democratic Republic,LAO,035,South-eastern Asia
+458,Malaysia,MYS,035,South-eastern Asia
+104,Myanmar,MMR,035,South-eastern Asia
+608,Philippines,PHL,035,South-eastern Asia
+702,Singapore,SGP,035,South-eastern Asia
 764,Thailand,THA,035,South-eastern Asia
 626,Timor-Leste,TLS,035,South-eastern Asia
-768,Togo,TGO,011,Western Africa
-776,Tonga,TON,054,Pacific Islands
-780,Trinidad and Tobago,TTO,029,Caribbean
-788,Tunisia,TUN,015,Northern Africa
-792,Türkiye,TUR,145,Western Asia
-795,Turkmenistan,TKM,143,Central Asia
-798,Tuvalu,TUV,054,Pacific Islands
-800,Uganda,UGA,014,Eastern Africa
-804,Ukraine,UKR,151,Eastern Europe
-784,United Arab Emirates,ARE,145,Western Asia
-826,United Kingdom,GBR,154,Northern Europe
-834,United Rep. of Tanzania,TZA,014,Eastern Africa
-858,Uruguay,URY,005,South America
-840,United States of America,USA,021,Northern America
-860,Uzbekistan,UZB,143,Central Asia
-548,Vanuatu,VUT,054,Pacific Islands
-862,Venezuela,VEN,005,South America
 704,Viet Nam,VNM,035,South-eastern Asia
+004,Afghanistan,AFG,034,Southern Asia
+050,Bangladesh,BGD,034,Southern Asia
+064,Bhutan,BTN,034,Southern Asia
+356,India,IND,034,Southern Asia
+364,Iran (Islamic Republic of),IRN,034,Southern Asia
+524,Nepal,NPL,034,Southern Asia
+586,Pakistan,PAK,034,Southern Asia
+144,Sri Lanka,LKA,034,Southern Asia
+051,Armenia,ARM,145,Western Asia
+031,Azerbaijan,AZE,145,Western Asia
+048,Bahrain,BHR,145,Western Asia
+196,Cyprus,CYP,145,Western Asia
+268,Georgia,GEO,145,Western Asia
+368,Iraq,IRQ,145,Western Asia
+376,Israel,ISR,145,Western Asia
+400,Jordan,JOR,145,Western Asia
+414,Kuwait,KWT,145,Western Asia
+422,Lebanon,LBN,145,Western Asia
+512,Oman,OMN,145,Western Asia
+634,Qatar,QAT,145,Western Asia
+682,Saudi Arabia,SAU,145,Western Asia
+275,State of Palestine,PSE,145,Western Asia
+760,Syrian Arab Republic,SYR,145,Western Asia
+792,Türkiye,TUR,145,Western Asia
+784,United Arab Emirates,ARE,145,Western Asia
 887,Yemen,YEM,145,Western Asia
-894,Zambia,ZMB,014,Eastern Africa
-716,Zimbabwe,ZWE,014,Eastern Africa
+112,Belarus,BLR,151,Eastern Europe
+100,Bulgaria,BGR,151,Eastern Europe
+203,Czechia,CZE,151,Eastern Europe
+348,Hungary,HUN,151,Eastern Europe
+616,Poland,POL,151,Eastern Europe
+498,Republic of Moldova,MDA,151,Eastern Europe
+642,Romania,ROU,151,Eastern Europe
+643,Russian Federation,RUS,151,Eastern Europe
+703,Slovakia,SVK,151,Eastern Europe
+804,Ukraine,UKR,151,Eastern Europe
+208,Denmark,DNK,154,Northern Europe
+233,Estonia,EST,154,Northern Europe
+246,Finland,FIN,154,Northern Europe
+352,Iceland,ISL,154,Northern Europe
+372,Ireland,IRL,154,Northern Europe
+428,Latvia,LVA,154,Northern Europe
+440,Lithuania,LTU,154,Northern Europe
+578,Norway,NOR,154,Northern Europe
+752,Sweden,SWE,154,Northern Europe
+826,United Kingdom of Great Britain and Northern Ireland,GBR,154,Northern Europe
+008,Albania,ALB,039,Southern Europe
+020,Andorra,AND,039,Southern Europe
+070,Bosnia and Herzegovina,BIH,039,Southern Europe
+191,Croatia,HRV,039,Southern Europe
+300,Greece,GRC,039,Southern Europe
+336,Holy See,VAT,039,Southern Europe
+380,Italy,ITA,039,Southern Europe
+470,Malta,MLT,039,Southern Europe
+499,Montenegro,MNE,039,Southern Europe
+807,North Macedonia,MKD,039,Southern Europe
+620,Portugal,PRT,039,Southern Europe
+674,San Marino,SMR,039,Southern Europe
+688,Serbia,SRB,039,Southern Europe
+705,Slovenia,SVN,039,Southern Europe
+724,Spain,ESP,039,Southern Europe
+040,Austria,AUT,155,Western Europe
+056,Belgium,BEL,155,Western Europe
+250,France,FRA,155,Western Europe
+276,Germany,DEU,155,Western Europe
+438,Liechtenstein,LIE,155,Western Europe
+442,Luxembourg,LUX,155,Western Europe
+492,Monaco,MCO,155,Western Europe
+528,Netherlands (Kingdom of the),NLD,155,Western Europe
+756,Switzerland,CHE,155,Western Europe
+036,Australia,AUS,053,Australia and New Zealand
+554,New Zealand,NZL,053,Australia and New Zealand
+242,Fiji,FJI,054,Pacific Islands
+598,Papua New Guinea,PNG,054,Pacific Islands
+090,Solomon Islands,SLB,054,Pacific Islands
+548,Vanuatu,VUT,054,Pacific Islands
+296,Kiribati,KIR,054,Pacific Islands
+584,Marshall Islands,MHL,054,Pacific Islands
+583,Micronesia (Federated States of),FSM,054,Pacific Islands
+585,Palau,PLW,054,Pacific Islands
+882,Samoa,WSM,054,Pacific Islands
+776,Tonga,TON,054,Pacific Islands
+798,Tuvalu,TUV,054,Pacific Islands

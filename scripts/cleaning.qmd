@@ -17,26 +17,35 @@ library(countrycode)
 ## Metadata
 
 ```{r}
-countries_list_raw <- read_csv(here("data", "metadata", "countries_list_raw.csv"))
-regions <- read_delim(here("data", "metadata", "regions.csv"), delim=";")
-regions <- regions %>%
-    mutate(subregion_id = coalesce(`Intermediate Region Code`, `Sub-region Code`)) %>%
-    mutate(subregion_name = coalesce(`Intermediate Region Name`, `Sub-region Name`))
+countries_list_raw <- read_delim(here("data", "metadata", "countries_list_raw.csv"), delim=";")
+cl_old <- read_csv(here("data", "metadata", "countries_list_raw_OLD.csv"))
+# regions <- read_delim(here("data", "metadata", "regions.csv"), delim=";")
+# regions <- regions %>%
+    # mutate(subregion_id = coalesce(`Intermediate Region Code`, `Sub-region Code`)) %>%
+    # mutate(subregion_name = coalesce(`Intermediate Region Name`, `Sub-region Name`))
+
+# countries_list <- countries_list_raw %>%
+#     select(c(id="id", name="text", iso3c="reporterCodeIsoAlpha3")) %>%
+#     left_join(regions %>%
+#                   mutate(iso3c = `ISO-alpha3 Code`) %>%
+#                   select(c(iso3c, subregion_id, subregion_name)),
+#               join_by(iso3c)) %>%
+#     mutate(subregion_id = replace_values(subregion_id, c("057", "061") ~ "054")) %>%
+#     mutate(subregion_name = replace_values(subregion_name, c("Melanesia", "Micronesia", "Polynesia") ~ "Pacific Islands")) %>%
+#     mutate(id = replace_values(id, 699 ~ 356)) %>% # India
+#     mutate(id = replace_values(id, 251 ~ 250)) %>% # France
+#     mutate(id = replace_values(id, 579 ~ 578)) %>% # Norway
+#     mutate(id = replace_values(id, 757 ~ 756)) # Switzerland
 
 countries_list <- countries_list_raw %>%
-    select(c(id="id", name="text", iso3c="reporterCodeIsoAlpha3")) %>%
-    left_join(regions %>%
-                  mutate(iso3c = `ISO-alpha3 Code`) %>%
-                  select(c(iso3c, subregion_id, subregion_name)),
-              join_by(iso3c)) %>%
+    mutate(subregion_id = coalesce(`Intermediate Region Code`, `Sub-region Code`)) %>%
+    mutate(subregion_name = coalesce(`Intermediate Region Name`, `Sub-region Name`)) %>%
+    select(c(id="M49 Code", name="Country or Area", iso3c="ISO-alpha3 Code", subregion_id, subregion_name)) %>%
     mutate(subregion_id = replace_values(subregion_id, c("057", "061") ~ "054")) %>%
-    mutate(subregion_name = replace_values(subregion_name, c("Melanesia", "Micronesia", "Polynesia") ~ "Pacific Islands")) %>%
-    mutate(id = replace_values(id, 699 ~ 356)) %>% # India
-    mutate(id = replace_values(id, 251 ~ 250)) %>% # France
-    mutate(id = replace_values(id, 579 ~ 578)) %>% # Norway
-    mutate(id = replace_values(id, 757 ~ 756)) # Switzerland
+    mutate(subregion_name = replace_values(subregion_name, c("Melanesia", "Micronesia", "Polynesia") ~ "Pacific Islands"))
 
 country_ids <- c(countries_list$id)
+country_ids_num <- as.numeric(country_ids)
 
 if (file.exists(here("data", "metadata", "countries_list.csv"))) {
     file.remove(here("data", "metadata", "countries_list.csv"))
@@ -64,7 +73,10 @@ clean_mig <- raw_mig %>%
     rename(mig = "2020") %>%
     mutate(migration = strtoi(str_replace_all(mig, " ", ""))) %>%
     select(all_of(mig_col_selection)) %>%
-    filter(org_id %in% country_ids & dest_id %in% country_ids)
+    filter(org_id %in% country_ids_num & dest_id %in% country_ids_num)
+
+setdiff(country_ids_num, clean_mig$org_id)
+setdiff(country_ids_num, clean_mig$dest_id)
 
 if (file.exists(here("data", "network", "clean", "migration_clean.csv"))) {
     file.remove(here("data", "network", "clean", "migration_clean.csv"))
@@ -84,7 +96,7 @@ clean_ma <- raw_ma %>%
     mutate(id1 = countrycode(ccode1, origin="cown", destination="un"),
            id2 = countrycode(ccode2, origin="cown", destination="un")) %>%
     count(id1, id2, name = "n_military_alliances") %>%
-    filter(id1 %in% country_ids & id2 %in% country_ids)
+    filter(id1 %in% country_ids_num & id2 %in% country_ids_num)
 
 if (file.exists(here("data", "network", "clean", "military_alliances_clean.csv"))) {
     file.remove(here("data", "network", "clean", "military_alliances_clean.csv"))
@@ -108,7 +120,14 @@ clean_trade <- raw_trade %>%
     filter(flowCode == "M") %>% # Only look at imports, with more data
     select(all_of(trade_col_selection)) %>%
     mutate(org_id = replace_values(org_id, 842 ~ 840), dest_id = replace_values(dest_id, 842 ~ 840)) %>%
-    filter(org_id %in% country_ids & dest_id %in% country_ids)
+    mutate(org_id = replace_values(org_id, 699 ~ 356), dest_id = replace_values(dest_id, 699 ~ 356)) %>% # India
+    mutate(org_id = replace_values(org_id, 251 ~ 250), dest_id = replace_values(dest_id, 251 ~ 250)) %>% # France
+    mutate(org_id = replace_values(org_id, 579 ~ 578), dest_id = replace_values(dest_id, 579 ~ 578)) %>% # Norway
+    mutate(org_id = replace_values(org_id, 757 ~ 756), dest_id = replace_values(dest_id, 757 ~ 756)) %>%# Switzerland
+    filter(org_id %in% country_ids_num & dest_id %in% country_ids_num)
+
+setdiff(country_ids_num, clean_trade$org_id)
+setdiff(country_ids_num, clean_trade$dest_id)
 
 if (file.exists(here("data", "network", "clean", "trade_clean.csv"))) {
     file.remove(here("data", "network", "clean", "trade_clean.csv"))
@@ -132,7 +151,10 @@ clean_un <- raw_un %>%
     mutate(id1 = countrycode(countryA, origin="country.name.en", destination="un", custom_match=c("MICRONESIA" = 583)),
            id2 = countrycode(countryB, origin="country.name.en", destination="un", custom_match=c("MICRONESIA" = 583))) %>%
     select(all_of(un_col_selection)) %>%
-    filter(id1 %in% country_ids & id2 %in% country_ids)
+    filter(id1 %in% country_ids_num & id2 %in% country_ids_num)
+
+setdiff(country_ids_num, clean_un$id1)
+setdiff(country_ids_num, clean_un$id2)
 
 if (file.exists(here("data", "network", "clean", "un_voting_clean.csv"))) {
     file.remove(here("data", "network", "clean", "un_voting_clean.csv"))
@@ -155,7 +177,9 @@ clean_democ <- raw_democ %>%
     mutate(avg_democracy_index = mean(c_across(c(representation_est, rights_est, rule_law_est, participation_est)), na.rm = TRUE)) %>%
     mutate(id = countrycode(iso3c, origin="iso3c", destination="un")) %>%
     select(id, avg_democracy_index) %>%
-    filter(id %in% country_ids)
+    filter(id %in% country_ids_num)
+
+countrycode(setdiff(country_ids_num, clean_democ$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "democracy_index_clean.csv"))) {
     file.remove(here("data", "internal", "clean", "democracy_index_clean.csv"))
@@ -180,7 +204,9 @@ clean_edu <- raw_edu %>%
     mutate(id = countrycode(geoUnit, origin="iso3c", destination="un")) %>%
     select(-geoUnit) %>%
     relocate(id) %>%
-    filter(id %in% country_ids)
+    filter(id %in% country_ids_num)
+
+countrycode(setdiff(country_ids_num, clean_edu$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "education_level_clean_imp.csv"))) {
     file.remove(here("data", "internal", "clean", "education_level_clean_imp.csv"))
@@ -198,8 +224,10 @@ clean_gdppc <- raw_gdppc %>%
     mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
     select(-`Country Code`) %>%
     relocate(id) %>%
-    filter(id %in% country_ids) %>%
+    filter(id %in% country_ids_num) %>%
     filter(!if_all(`1960`:`2025`, is.na))
+
+countrycode(setdiff(country_ids_num, clean_gdppc$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "gdp_per_capita_clean_imp.csv"))) {
     file.remove(here("data", "internal", "clean", "gdp_per_capita_clean_imp.csv"))
@@ -219,8 +247,10 @@ clean_gov <- raw_gov %>%
     mutate(id = countrycode(`Country Code`, origin="iso3c", destination="un")) %>%
     select(-`Country Code`) %>%
     relocate(id) %>%
-    filter(id %in% country_ids) %>%
+    filter(id %in% country_ids_num) %>%
     filter(!if_all(`1960`:`2025`, is.na))
+
+countrycode(setdiff(country_ids_num, clean_gov$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "government_spending_clean_imp.csv"))) {
     file.remove(here("data", "internal", "clean", "government_spending_clean_imp.csv"))
@@ -238,12 +268,14 @@ raw_inc <- read_delim(here("data", "internal", "income_inequality", "income_ineq
 clean_inc <- raw_inc %>%
     select(Country, Year, Value) %>%
     pivot_wider(names_from = Year, values_from = Value) %>%
-    filter(!grepl("&", Country) & !grepl("(US)", Country) & !grepl("Rural", Country) & !grepl("Urban", Country) & !grepl("New Mexico", Country) & !grepl("Indiana", Country)) %>%
+    filter(!grepl("&", Country) & !grepl("[(]US[)]", Country) & !grepl("Rural", Country) & !grepl("Urban", Country) & !grepl("New Mexico", Country) & !grepl("Indiana", Country)) %>%
     mutate(id = countrycode(Country, origin="country.name.en", destination="un")) %>%
     select(-Country) %>%
     relocate(id) %>%
-    filter(id %in% country_ids) %>%
+    filter(id %in% country_ids_num) %>%
     filter(!if_all(`1960`:`2025`, is.na))
+
+countrycode(setdiff(country_ids_num, clean_inc$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "income_inequality_clean_imp.csv"))) {
     file.remove(here("data", "internal", "clean", "income_inequality_clean_imp.csv"))
@@ -261,7 +293,9 @@ clean_gmi <- raw_gmi %>%
     mutate(id = countrycode(iso3c, origin="iso3c", destination="un")) %>%
     select(-iso3c) %>%
     pivot_wider(names_from = year, values_from = gmi) %>%
-    filter(id %in% country_ids)
+    filter(id %in% country_ids_num)
+
+countrycode(setdiff(country_ids_num, clean_gmi$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "gmi_clean_imp.csv"))) {
     file.remove(here("data", "internal", "clean", "gmi_clean_imp.csv"))
@@ -282,7 +316,13 @@ clean_td <- raw_trade %>%
     mutate(trade_disp = X - M) %>%
     select(c(id="reporterCode", trade_disp)) %>%
     mutate(id = replace_values(id, 842 ~ 840)) %>%
-    filter(id %in% country_ids)
+    mutate(id = replace_values(id, 699 ~ 356)) %>% # India
+    mutate(id = replace_values(id, 251 ~ 250)) %>% # France
+    mutate(id = replace_values(id, 579 ~ 578)) %>% # Norway
+    mutate(id = replace_values(id, 757 ~ 756)) %>% # Switzerland
+    filter(id %in% country_ids_num)
+
+countrycode(setdiff(country_ids_num, clean_td$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "trade_disparity_clean.csv"))) {
     file.remove(here("data", "internal", "clean", "trade_disparity_clean.csv"))
@@ -299,7 +339,9 @@ clean_urb <- raw_urb %>%
     select(c(id="LocationId", year="Time", pct_urban="Value")) %>%
     filter(year==2019) %>%
     select(-year) %>%
-    filter(id %in% country_ids)
+    filter(id %in% country_ids_num)
+
+countrycode(setdiff(country_ids_num, clean_urb$id), origin="un", destination="country.name.en")
 
 if (file.exists(here("data", "internal", "clean", "urbanization_clean.csv"))) {
     file.remove(here("data", "internal", "clean", "urbanization_clean.csv"))
