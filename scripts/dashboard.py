@@ -112,6 +112,11 @@ def create_var_bp(data: pd.DataFrame):
 
 # Render a scatterplot by category
 def create_scatter(data: pd.DataFrame, x: str, y: str):
+    category_colors = {
+        'core': '#2166ac',
+        'semi-periphery': '#92c5de',
+        'periphery': '#f4a582'
+    }
     fig_scatter = px.scatter(
         data,
         x,
@@ -119,7 +124,9 @@ def create_scatter(data: pd.DataFrame, x: str, y: str):
         color = "category",
         hover_name = "name",
         title = f"{x} vs. {y}",
-        size_max = 15
+        size_max = 15,
+        color_discrete_map=category_colors,
+        category_orders={"category": ["core", "semi-periphery", "periphery"]}
     )
 
     fig_scatter.update_layout(
