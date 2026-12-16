@@ -117,7 +117,18 @@ Fields used:
 
 Cleaning and transformation: Field names standardized, ISO codes converted to UN codes, unnecessary fields removed, data pivoted wide to long based on year, missing values imputed by time series linear regression then by geographic region
 
-### k. Urbanization
+### k. Trade disparity
+Source: UN Comtrade (https://comtradeplus.un.org/TradeFlow) (same as trade network)
+Format: Each row represents the trade value between two countries over a year
+Fields used:
+- `reporterCode`: The ID of the first country
+- `partnerCode`: The ID of the second country
+- `flowCode`: 'M' for imports, 'X' for exports
+- `primaryValue`: Trade value in USD
+
+Cleaning and transformation: Calculated difference between each country's imports and exports, field names standardized, unnecessary fields removed, missing values imputed by geographic region
+
+### l. Urbanization
 Source: UN (https://population.un.org/dataportal/home?df=c0d021b4-92dd-4262-b5df-19c72ff1d48c)
 Format: Each row represents the urbanization percentage in a given country
 Fields used:

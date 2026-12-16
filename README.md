@@ -18,9 +18,9 @@ install.packages(c("tidyverse", "here", "countrycode"))
 3. Install Python packages
 ```
 # Bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install matplotlib pandas plotly scikit-learn streamlit
+pip install matplotlib pandas plotly pytest scikit-learn streamlit
 ```
 
 4. (Optional, requires R) Manually run notebook for data cleaning: `cleaning.qmd`.

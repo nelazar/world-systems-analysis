@@ -149,20 +149,6 @@ class WSModel:
             "income_inequality"
         ]
         self.DEFAULT_WEIGHTS = {
-        #     "migration_dim1": 0, # 1
-        #     "military_alliances_dim1": 1, # 1
-        #     "trade_dim1": 3, # 2
-        #     "un_voting_dim1": 1, # 2
-        #     "gdp_per_capita": 3, # 3
-        #     "gmi": 1, # 1
-        #     "pct_urban": 1, # 1
-        #     "avg_democracy_index": 0, # 2
-        #     "education_level": 1, # 2
-        #     "trade_disp": 4, # 1
-        #     "government_spending": 2, # 2
-        #     "income_inequality": 2 # 1
-        # }
-        # FINAL_COL_WEIGHTS = {
             "migration_dim1": 1,
             "military_alliances_dim1": 1,
             "trade_dim1": 2,
@@ -171,13 +157,13 @@ class WSModel:
             "gmi": 0,
             "pct_urban": 1,
             "avg_democracy_index": 2,
-            "education_level": 2,
+            "education_level": 3,
             "trade_disp": 1,
             "government_spending": 2,
             "income_inequality": 2
         }
         self.DEFAULT_N = 15
-        self.DEFAULT_QUANTILES = (0.5, 0.7)
+        self.DEFAULT_QUANTILES = (0.45, 0.8)
         self.DEFAULT_QUALITY = 2.5
         self.SEED = 12
         # 1 represents a positive association with the periphery-core spectrum, -1 a negative association, and 0 no association

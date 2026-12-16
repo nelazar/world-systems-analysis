@@ -304,13 +304,255 @@ def main():
     theory_tab, methods_tab, sources_tab, dataset_tab = st.tabs(["Theory", "Methods", "Data Sources", "Full Dataset"])
 
     with theory_tab:
-        st.subheader("About World Systems Theory")
+        st.subheader("Modeling World Systems Theory")
+        theory = """
+World Systems Theory is a theory of international relations that derives from the works of Marx and Lenin. While Marx's
+Capital was more narrowly focused on national economies, it was Lenin who broadened Marxist theory to the international
+system of capitalism. Lenin describes a dominant core which exploits the periphery in the international economy (Hobden
+& Wyn Jones, 2023, p. 121). Immanuel Wallerstein built off of the ideas of Lenin, as well as other scholars in the Marxist
+tradition, in developing his World Systems Theory (Nölke, 2014, p. 199). While this has not always been the case, the modern
+world-system encompasses the entire globe, and forms a capitalist “world-economy.” This world-economy consists of many
+different actors, particularly countries, bound together in an interstate system (Wallerstein, 2004). The states in this
+system, according to Wallerstein, can be divided into three primary categories: the core and periphery, as described by
+Lenin, as well as a semi-periphery that exists between the two (Nölke, 2014, p. 201).
+
+Several attempts have been made to apply quantitative models to World Systems Theory. These models generally apply network
+analysis, with variables representing interactions between nations, and either rank countries on a periphery-core spectrum,
+or form clusters of countries which are manually interpreted as representing Wallerstein's categories. Models have used a
+range of data, from trade flows exclusively (see Clark, 2010; Mahutga, 2006); to variables including trade, military
+interventions, diplomatic relations, treaties, arms transfers, and political conflicts (see Kick & Davis, 2001; Snyder & Kick,
+1979).
+
+Unlike other models, this model does not attempt to rigorously derive truths about the structure of the world system based
+solely on data. This model has three goals: to replicate a general perception of what the structure of the global world-system
+is; to provide some educational insight as to how that structure is made up; and to include as many countries as possible. To
+achieve this, it integrates elements of unsupervised modeling with human controlled (and adjustable) parameters. The variables
+included in this model (Table 1) attempt to provide broad coverage of Wallerstein's theories about the characteristics of the
+world-system. The clustering stage of this model identifies groups of similar countries and provides some educational value
+(albeit not in a rigorous manner). The adjustable parameters allow for a user of this model to investigate how different
+combinations of factors shape the world-system, and the data cleaning and transformation stages allow for nearly every country
+to be represented.
+"""
+        sources = """
+Clark, R. (2010). World-system mobility and economic growth, 1980-2000. Social Forces, 88(3), 1123-. Gale In Context: Opposing
+Viewpoints. 
+
+Hobden, S., & Wyn Jones, R. (2023). Marxist theories of international relations. In J. Baylis, S. Smith, & P. Owens (Eds.),
+The globalization of world politics (9th edition, pp. 116–131). Oxford University Press. 
+
+Kick, E. L., & Davis, B. L. (2001). World-System Structure and Change: An Analysis of Global Networks and Economic Growth
+across Two Time Periods. American Behavioral Scientist, 44(10), 1561–1578. https://doi.org/10.1177/00027640121958050 
+
+Mahutga, M. C. (2006). The persistence of structural inequality? A network analysis of international trade, 1965-2000. Social
+Forces, 84(4), 1863-. Gale In Context: Opposing Viewpoints. 
+
+Nölke, A. (2014). World-system theory. In Theories of International Relations (1st ed., pp. 198–213). Routledge. 
+
+Snyder, D., & Kick, E. L. (1979). Structural Position in the World System and Economic Growth, 1955-1970: A Multiple-Network
+Analysis of Transnational Interactions. American Journal of Sociology, 84(5), 1096–1126. 
+
+Wallerstein, I. (2004). The Modern World-System as a Capitalist World-Economy: Production, Surplus-Value, and Polarization.
+In I. Wallerstein, World-Systems Analysis (pp. 23–41). Duke University Press. https://doi.org/10.1215/9780822399018-002
+"""
+        st.write(theory)
+        st.caption(sources)
 
     with methods_tab:
         st.subheader("Methods")
+        methods = """
+This system has two main parts:
+#### Data cleaning and transforming
+In the data cleaning and transforming steps, the data pipeline first takes in the raw datasets,
+and standardizes their formats and variable names. Then, data that represents a graph or network
+between countries is transformed using Principal Component Analysis (PCA) dimensionality reduction.
+This takes the complex graph data and produces a single dimension of data that represents a large
+portion of the variability of the entire dataset. Following the dimensionality reduction stage,
+missing values for every single variable are imputed. This happens in one of two ways. If a variable
+has time series data available (i.e. how that variable changes over time for each country), linear
+regression is used to impute missing data for the year of interest (2019). For all remaining missing
+values, they are filled by the 25th percentile value of each variable for each country's geographic
+subregion (as defined by the UN). Finally, all variables are joined together to make the dataset for
+modeling.
+
+#### Modeling
+In the modeling steps, data is first rescaled between 0-1, then variables are multiplied by manually
+selected weights to emphasize some variables over others in the clustering model. A weight of zero
+removes a variable from the model entirely. A k-means clustering model is fit to the dataset with a
+manually selected number of clusters. This assigns each country to a cluster which contains similar
+countries. From there, each country is assigned a score based on their proximity to the core. Some
+variables in the model map neatly onto the core-periphery spectrum (e.g. GDP per capita is greater
+in the core) and those variables are multiplied by the model weights and added together to produce a
+score. Those scores are averaged across each cluster. Finally, manually selected percentile cutoffs
+sort each cluster's score into periphery, semi-periphery, or core.
+"""
+        st.write(methods)
 
     with sources_tab:
         st.subheader("Data Sources")
+        sources = """
+Each variable, along with its source and the cleaning and transformation process performed on it, is
+listed below.
+
+#### International trade
+Source: UN Comtrade (https://comtradeplus.un.org/TradeFlow)
+
+Format: Each row represents the trade value between two countries over a year
+
+Fields used:
+- `reporterCode`: The ID of the first country
+- `partnerCode`: The ID of the second country
+- `flowCode`: 'M' for imports, 'X' for exports
+- `primaryValue`: Trade value in USD
+
+Cleaning and transformation: Field names standardized, unnecessary fields removed, dimensionality
+reduction applied, missing values imputed by geographic region
+
+#### Shared votes at the UN
+Source: Diplometrics (https://korbel.du.edu/pardee/un-voting-incidence-and-coincidence/)
+
+Format: Each row represents the percentage of votes at the UN General Assembly where two countries voted the same
+
+Fields used:
+- `countryA`: The name of the first country
+- `countryB`: The name of the second country
+- `unga_coincidence`: The percentage of shared votes
+
+Cleaning and transformation: Field names standardized, country names changed to UN codes, unnecessary
+fields removed, dimensionality reduction applied, missing values imputed by geographic region
+
+#### Military alliances
+Source: Correlates of War (https://correlatesofwar.org/data-sets/formal-alliances/)
+
+Format: Each row represents an alliance between two countries (alliances between more than two countries are
+spread out over multiple rows)
+
+Fields used:
+- `ccode1`: The Correlates of War code for the first country
+- `ccode2`: The Correlates of War code for the second country
+- `dyad_end_year`: Year alliance ended (only used alliances that hadn't ended as of this dataset)
+
+Cleaning and transformation: Field names standardized, COW codes changed to UN codes, unnecessary fields removed,
+old alliances filtered out, dimensionality reduction applied, missing values imputed by geographic region
+
+#### Immigration
+Source: UN (https://www.un.org/development/desa/pd/content/international-migrant-stock)
+
+Format: Each row represents the migrant stock from an origin living in a destination
+
+Fields used:
+- `Location code of destination`: The UN code of the destination country
+- `Location code of origin`: The UN code of the origin country
+- `2020`: Migration stock in 2020
+
+Cleaning and transformation: Field names standardized, unnecessary fields removed, dimensionality reduction applied,
+missing values imputed by geographic region
+
+#### Level of education
+Source: UNESCO (https://databrowser.uis.unesco.org/browser/EDUCATION/UIS-SDG4Monitoring)
+
+Format: Each row represents the percentage of people who had completed lower secondary education in each country
+
+Fields used:
+- `geoUnit`: ISO3c code for each country
+- `year`: Year of the value
+- `value`: Percentage of people completing education
+
+Cleaning and transformation: Field names standardized, ISO codes converted to UN codes, unnecessary fields removed,
+data pivoted long to wide based on year, missing values imputed by time series linear regression then by geographic
+region
+
+#### Government spending
+Source: World Bank (https://data.worldbank.org/indicator/GC.XPN.TOTL.GD.ZS)
+
+Format: Each row represents the percentage of a country's GDP spent on their government
+
+Fields used:
+- `Country Code`: ISO3c code for each country
+- `1960` to `2025`: Government spending percentage per year
+
+Cleaning and transformation: Field names standardized, ISO codes converted to UN codes, unnecessary fields removed,
+missing values imputed by time series linear regression then by geographic region
+
+#### Democracy index
+Source: IDEA (https://www.idea.int/democracytracker/gsod-indices/)
+
+Format: Each row represents the IDEA democracy indices for each country
+
+Fields used:
+- `iso3c`: ISO3c code for each country
+- `year`: Year of data
+- `representation_est`, `rights_est`, `rule_law_est`, `participation_est`: Each represent a different component of
+democracy, averaged into one index
+
+Cleaning and transformation: Field names standardized, ISO codes converted to UN codes, filtered to year of interest,
+democracy indices averaged, unnecessary fields removed, missing values imputed by geographic region
+
+#### Income inequality
+Source: WID (https://wid.world/data/)
+
+Format: Each row represents the wealth disparity in a given country
+
+Fields used:
+- `Country`: Name of each country
+- `Year`: Year of data
+- `Value`: Percentage of national income going to the top 10%
+
+Cleaning and transformation: Field names standardized, country names converted to UN codes, unnecessary fields removed,
+data pivoted long to wide based on year, missing values imputed by time series linear regression then by geographic region
+
+#### GDP per capita
+Source: World Bank (https://data.worldbank.org/indicator/NY.GDP.PCAP.CD)
+
+Format: Each row represents the GDP per capita in a given country
+
+Fields used:
+- `Country Code`: ISO3c code for each country
+- `1960` to `2025`: GDP per capita per year
+
+Cleaning and transformation: Field names standardized, ISO codes converted to UN codes, unnecessary fields removed,
+missing values imputed by time series linear regression then by geographic region
+
+#### Global militarization index
+Source: BICC (https://gmi.bicc.de/ranking-table)
+
+Format: Each row represents the GMI in a given country
+
+Fields used:
+- `bicc_code`: ISO3c code for each country
+- `year`: Year of data
+- `gmi`: Global militarization index
+
+Cleaning and transformation: Field names standardized, ISO codes converted to UN codes, unnecessary fields removed,
+data pivoted wide to long based on year, missing values imputed by time series linear regression then by geographic region
+
+#### Trade disparity
+Source: UN Comtrade (https://comtradeplus.un.org/TradeFlow) (same as trade network)
+
+Format: Each row represents the trade value between two countries over a year
+
+Fields used:
+- `reporterCode`: The ID of the first country
+- `partnerCode`: The ID of the second country
+- `flowCode`: 'M' for imports, 'X' for exports
+- `primaryValue`: Trade value in USD
+
+Cleaning and transformation: Calculated difference between each country's imports and exports, field names standardized,
+unnecessary fields removed, missing values imputed by geographic region
+
+#### Urbanization
+Source: UN (https://population.un.org/dataportal/home?df=c0d021b4-92dd-4262-b5df-19c72ff1d48c)
+
+Format: Each row represents the urbanization percentage in a given country
+
+Fields used:
+- `LocationId`: UN code for each country
+- `Time`: Year of data
+- `Value`: Urbanization percentage
+
+Cleaning and transformation: Field names standardized, unnecessary fields removed, data pivoted wide to long based on year,
+missing values imputed by time series linear regression then by geographic region
+"""
+        st.write(sources)
 
     with dataset_tab:
         st.subheader("Full Dataset")
