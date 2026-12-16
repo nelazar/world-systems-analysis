@@ -212,7 +212,7 @@ def main():
                 help="The quality of a country's data measures how much data was missing and imputed. This threshold "\
                     "sets the minimum quality threshold that a country must meet to be included in the model. Lower is "\
                     "better with a quality of zero indicating that a country had no data imputed.",
-                key="qual_threshold",
+                key="data_quality",
                 bind="query-params"
             )
 
