@@ -61,6 +61,11 @@ def create_map(data: pd.DataFrame, n: int, categories=True):
 
 # Render a boxplot by category
 def create_cat_bp(data: pd.DataFrame, variable: str):
+    category_colors = {
+        'core': '#2166ac',
+        'semi-periphery': '#92c5de',
+        'periphery': '#f4a582'
+    }
     fig_box = px.box(
         data,
         x = "category",
@@ -68,7 +73,9 @@ def create_cat_bp(data: pd.DataFrame, variable: str):
         color = "category",
         hover_name = "name",
         title = f"{variable} by World Systems Category",
-        points = "all"
+        points = "all",
+        color_discrete_map=category_colors,
+        category_orders={"category": ["core", "semi-periphery", "periphery"]}
     )
 
     fig_box.update_layout(
